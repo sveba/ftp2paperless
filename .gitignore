@@ -1,0 +1,22 @@
+# Local scans and credentials
+/data/
+*.[pP][dD][fF]
+!/testdata/**/*.[pP][dD][fF]
+.env
+.env.*
+!.env.example
+
+# Go builds and test output
+/ftp2paperless
+/ftp2paperless.exe
+/ftp2paperless_amd64
+/ftp2paperless_arm64
+/ftp2paperless-linux-*
+/dist/
+*.test
+coverage.out
+
+# Local tooling
+.DS_Store
+__pycache__/
+/.github/modernize/.runtime/
