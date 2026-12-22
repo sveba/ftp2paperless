@@ -1,5 +1,5 @@
 # CI replaces this stage with its prebuilt binaries: --build-context binary=dist
-FROM --platform=$BUILDPLATFORM golang:1.26-alpine AS binary
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS binary
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download
