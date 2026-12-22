@@ -76,12 +76,12 @@ If the scanner tries to connect to an unreachable container IP for passive trans
 
 ## Builds and releases
 
-The **Build** workflow tests the Go code, runs `go vet`, builds Linux AMD64 and ARM64 binaries and smoke-tests the container. Branch pushes, pull requests and manual runs provide a downloadable `ftp2paperless-linux` workflow artifact.
+The **Build** workflow tests the Go code, runs `go vet`, builds Linux AMD64 and ARM64 binaries and smoke-tests the container. Pushes to `main`, pull requests and manual runs provide a downloadable `ftp2paperless-linux` workflow artifact.
 
-Pushing a Git tag such as `v1.2.3` also publishes a release after the checks pass.
+Pushing a Git tag such as `v1.2.3` also publishes a release after the checks pass. Tags containing a hyphen, such as `v1.2.3-beta`, are marked as pre-releases. If you create the release in the GitHub UI, the workflow adds the binaries to it and keeps your release settings.
 
 - **GitHub Releases** contains `ftp2paperless-linux-amd64` and `ftp2paperless-linux-arm64`. Run `chmod +x` on the downloaded binary.
-- **GitHub Container Registry** hosts one multi-architecture image. Docker selects the matching Linux AMD64 or ARM64 image automatically. For example, replace `owner/repository` with the lowercase GitHub repository path in `docker pull ghcr.io/owner/repository:v1.2.3`. Use the version tag for deployment. The workflow leaves `latest` unchanged.
+- **GitHub Container Registry** hosts one multi-architecture image. Docker selects the matching Linux AMD64 or ARM64 image automatically. For example, replace `owner/repository` with the lowercase GitHub repository path in `docker pull ghcr.io/owner/repository:v1.2.3`. Use the version tag for deployment. The workflow leaves `latest` unchanged. The image contains the same binaries as the release.
 
 Only the tag publishing job requests write access to contents and packages. It uses the repository's built-in `GITHUB_TOKEN`.
 
