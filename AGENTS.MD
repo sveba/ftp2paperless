@@ -23,7 +23,7 @@ Keep PDF processing in Go with stateless pdfcpu configurations. The standalone b
 
 ## FTP and scheduling
 
-- Start the single-user passive FTP server immediately. Require a username and password. Configure the listen address with `--ftp-addr`, defaulting to `:2121`. Plain FTP requires a trusted network.
+- Start the single-user passive FTP server immediately. Require a username and password. Configure the listen address with `--ftp-addr`, defaulting to `:2121`. Use `--ftp-passive-ports` for data connections, defaulting to `50000-50010` inclusive. Plain FTP requires a trusted network.
 - Allow uploads and listings of finished files at the top level of `scans/`. Preserve LIST, NLST, MLSD and SIZE. Hide partial transfers, reject overwrites and path traversal, and keep downloads, deletions and sibling folders inaccessible.
 - At startup, check existing scans and queued PDFs without waiting for another transfer. Use the newest PDF modification time to calculate the remaining quiet period. Start immediately if the period has elapsed.
 - Use `--upload-delay` (default `5m`) as the only delay. Active transfers prevent a new batch from starting. Each successful transfer restarts the full wait. Failed transfers must never publish partial files.

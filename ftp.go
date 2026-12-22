@@ -95,12 +95,13 @@ func serveFTP(c config) error {
 
 func (d *inbox) GetSettings() (*ftp.Settings, error) {
 	return &ftp.Settings{
-		ListenAddr:             d.cfg.ftpAddr,
-		DisableActiveMode:      true,
-		DisableSite:            true,
-		DisableMFMT:            true,
-		DefaultTransferType:    ftp.TransferTypeBinary,
-		DisableASCIIConversion: true,
+		ListenAddr:               d.cfg.ftpAddr,
+		PassiveTransferPortRange: d.cfg.passivePorts,
+		DisableActiveMode:        true,
+		DisableSite:              true,
+		DisableMFMT:              true,
+		DefaultTransferType:      ftp.TransferTypeBinary,
+		DisableASCIIConversion:   true,
 	}, nil
 }
 func (*inbox) ClientConnected(ftp.ClientContext) (string, error) { return "ftp2paperless", nil }
