@@ -7,11 +7,15 @@ import (
 	"net/url"
 	"os"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
+
+	ftp "github.com/fclairamb/ftpserverlib"
 )
 
 type config struct {
+	passivePorts                  ftp.PortRange
 	ftpAddr, ftpUser, ftpPassword string
 	delay                         time.Duration
 	once                          bool
@@ -32,6 +36,7 @@ func parseArgs(args []string, out io.Writer) (config, error) {
 		flags.PrintDefaults()
 	}
 	flags.StringVar(&c.ftpAddr, "ftp-addr", ":2121", "FTP listen address")
+	ports := flags.String("ftp-passive-ports", "50000-50010", "Inclusive passive FTP data port range (start-end)")
 	flags.StringVar(&c.ftpUser, "ftp-user", "", "FTP username")
 	flags.StringVar(&c.ftpPassword, "ftp-password", "", "FTP password, prefer the environment to keep it out of process listings")
 	flags.DurationVar(&c.delay, "upload-delay", 5*time.Minute, "Quiet period after the last FTP upload")
@@ -68,6 +73,13 @@ func parseArgs(args []string, out io.Writer) (config, error) {
 	if !c.once && (strings.TrimSpace(c.ftpUser) == "" || strings.TrimSpace(c.ftpPassword) == "" || strings.TrimSpace(c.ftpAddr) == "") {
 		return c, fmt.Errorf("FTP requires FTP2PPL_FTP_ADDR, FTP2PPL_FTP_USER and FTP2PPL_FTP_PASSWORD")
 	}
+	start, end, ok := strings.Cut(*ports, "-")
+	low, lowErr := strconv.Atoi(start)
+	high, highErr := strconv.Atoi(end)
+	if !ok || lowErr != nil || highErr != nil || low < 1 || high > 65535 || low > high {
+		return c, fmt.Errorf("ftp-passive-ports must be start-end with 1 <= start <= end <= 65535")
+	}
+	c.passivePorts = ftp.PortRange{Start: low, End: high}
 	if c.delay <= 0 {
 		return c, fmt.Errorf("upload-delay must be positive")
 	}

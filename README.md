@@ -26,6 +26,12 @@ At startup the server checks existing scans and retries queued PDFs without wait
 If the newest PDF is still within the quiet period, the batch waits only for the remaining time.
 Use `./ftp2paperless --once` to process existing scans and retry queued uploads without starting FTP.
 
+### Passive FTP ports
+
+Allow inbound TCP from the scanner to the control port (default `2121`) and the passive data ports (default `50000-50010`, inclusive). Listings and uploads both use data connections. If you set `FTP2PPL_FTP_ADDR=:21`, allow TCP port 21 instead of 2121 and keep the data range open.
+
+To change the data ports, use `--ftp-passive-ports 51000-51020` or set `FTP2PPL_FTP_PASSIVE_PORTS=51000-51020`. Match the firewall rules to the chosen range. Both endpoints must be between 1 and 65535, with the lower port first.
+
 ## Docker
 
 Build the image from the repository root. The following example uses Linux host networking so the scanner can reach the passive FTP data ports as well as the control port. Set the four environment variables in your shell first. Use a Paperless URL reachable from the host.
@@ -34,12 +40,39 @@ Build the image from the repository root. The following example uses Linux host 
 docker build -t ftp2paperless .
 docker run --rm --network host \
   --mount type=volume,source=ftp2paperless-data,target=/data \
+  -e FTP2PPL_FTP_PASSIVE_PORTS=50000-50010 \
   -e FTP2PPL_FTP_USER -e FTP2PPL_FTP_PASSWORD \
   -e FTP2PPL_PAPERLESS_URL -e FTP2PPL_PAPERLESS_TOKEN \
   ftp2paperless
 ```
 
-The container runs as UID and GID `65532`. If you bind-mount an existing directory at `/data`, grant that user write access. Publishing port 2121 alone leaves passive FTP data connections unavailable.
+The container runs as UID and GID `65532`. If you bind-mount an existing directory at `/data`, grant that user write access. With `--network host`, Docker uses the host ports directly. For bridge networking, publish both the control port and the matching data range, for example `-p 2121:2121 -p 50000-50010:50000-50010`. The scanner must be able to reach the address advertised by the FTP server.
+
+### Run in the background on port 21
+
+This example uses the locally built image above. Export `FTP2PPL_FTP_PASSWORD`, `FTP2PPL_PAPERLESS_TOKEN` and `FTP2PPL_PAPERLESS_URL` in your shell first. Use a Paperless URL reachable from the container. Make sure UID/GID `1000:1000` can write to `./scans`.
+
+```sh
+mkdir -p ./scans
+docker run -d \
+  --name ftp2paperless \
+  --restart unless-stopped \
+  --user 1000:1000 \
+  --mount "type=bind,source=$PWD/scans,target=/data" \
+  -p 21:2121/tcp \
+  -p 50000-50010:50000-50010/tcp \
+  -e FTP2PPL_FTP_ADDR=:2121 \
+  -e FTP2PPL_FTP_PASSIVE_PORTS=50000-50010 \
+  -e FTP2PPL_FTP_USER=brother \
+  -e FTP2PPL_FTP_PASSWORD \
+  -e FTP2PPL_PAPERLESS_URL \
+  -e FTP2PPL_PAPERLESS_TOKEN \
+  ftp2paperless
+```
+
+Connect the scanner to the Docker host on port **21**. Docker forwards connections to port **2121** inside the container so the application can run as a non-root user. The bind mount stores incoming files in `./scans/scans/` and completed PDFs in `./scans/completed/`.
+
+If the scanner tries to connect to an unreachable container IP for passive transfers, use the Linux host networking example above.
 
 ## Builds and releases
 
@@ -66,6 +99,7 @@ Use environment variables for secrets to keep them out of command-line arguments
 | --- | --- | --- | --- |
 | `--root-dir` | `FTP2PPL_ROOT_DIR` | `./data` | Parent of all local storage folders |
 | `--ftp-addr` | `FTP2PPL_FTP_ADDR` | `:2121` | FTP listen address and port |
+| `--ftp-passive-ports` | `FTP2PPL_FTP_PASSIVE_PORTS` | `50000-50010` | Inclusive TCP port range for listings and uploads |
 | `--ftp-user` | `FTP2PPL_FTP_USER` | Required for FTP | Single FTP username |
 | `--ftp-password` | `FTP2PPL_FTP_PASSWORD` | Required for FTP | FTP password |
 | `--upload-delay` | `FTP2PPL_UPLOAD_DELAY` | `5m` | Quiet period after the last successful FTP transfer |

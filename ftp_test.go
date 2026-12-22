@@ -175,3 +175,29 @@ func checkPerm(t *testing.T, path string, want os.FileMode) {
 		t.Errorf("%s permissions %04o, want %04o", path, got, want)
 	}
 }
+
+func TestPassivePorts(t *testing.T) {
+	t.Setenv("FTP2PPL_PAPERLESS_TOKEN", "test")
+	t.Setenv("FTP2PPL_FTP_PASSIVE_PORTS", "51000-51005")
+	c, err := parseArgs([]string{"--once"}, io.Discard)
+	if err != nil || c.passivePorts.Start != 51000 || c.passivePorts.End != 51005 {
+		t.Fatalf("environment range: %v %v", c.passivePorts, err)
+	}
+	c, err = parseArgs([]string{"--once", "--ftp-passive-ports=65535-65535"}, io.Discard)
+	if err != nil {
+		t.Fatal(err)
+	}
+	settings, err := (&inbox{cfg: c}).GetSettings()
+	if err != nil {
+		t.Fatal(err)
+	}
+	advertised, listening, ok := settings.PassiveTransferPortRange.FetchNext()
+	if !ok || advertised != 65535 || listening != 65535 {
+		t.Fatalf("unexpected ports %d %d", advertised, listening)
+	}
+	for _, bad := range []string{"", "50000", "0-1", "2-1", "1-65536", "1-2-3", "a-b"} {
+		if _, err := parseArgs([]string{"--once", "--ftp-passive-ports=" + bad}, io.Discard); err == nil {
+			t.Errorf("accepted invalid range %q", bad)
+		}
+	}
+}

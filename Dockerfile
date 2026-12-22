@@ -12,5 +12,5 @@ COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
 COPY --from=build --chown=65532:65532 --chmod=0777 /data/ /data/
 COPY --from=build /ftp2paperless /ftp2paperless
 USER 65532:65532
-EXPOSE 2121/tcp
+EXPOSE 2121/tcp 50000-50010/tcp
 ENTRYPOINT ["/ftp2paperless"]
