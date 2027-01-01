@@ -3,7 +3,7 @@ module ftp2paperless
 go 1.26.0
 
 require (
-	github.com/fclairamb/ftpserverlib v0.35.0
+	github.com/fclairamb/ftpserverlib v0.35.1
 	github.com/pdfcpu/pdfcpu v0.16.4
 	github.com/spf13/afero v1.16.1
 )
